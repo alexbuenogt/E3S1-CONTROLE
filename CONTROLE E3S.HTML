@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - PontoApp</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        /* --- Tela de Login --- */
+        #login-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .logo-container {
+            margin-bottom: 30px;
+        }
+        .logo-svg {
+            width: 180px;
+            height: auto;
+            margin-bottom: 5px;
+        }
+        .company-name .name-part1 {
+            color: #f37021; /* Laranja */
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            font-family: 'Arial Black', Gadget, sans-serif;
+        }
+        .company-name .name-part2 {
+            background-color: #296e3a; /* Verde */
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            display: inline-block;
+            font-family: 'Arial Black', Gadget, sans-serif;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background-color: #00796b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .login-button:hover {
+            background-color: #004d40;
+        }
+        .register-link {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .register-link a {
+            color: #00796b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Painel Principal --- */
+        #panel-view {
+            display: none; /* Começa escondido */
+            flex-direction: column;
+            height: 100%;
+        }
+        .app-bar {
+            background-color: #004d40;
+            color: white;
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .app-body {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+        .nav-rail {
+            background-color: #ffffff;
+            width: 240px;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            cursor: pointer;
+            color: #333;
+            border-left: 4px solid transparent;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background-color: #e0f2f1;
+        }
+        .nav-item.active {
+            background-color: #b2dfdb;
+            color: #004d40;
+            font-weight: 600;
+            border-left: 4px solid #00796b;
+        }
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-right: 20px;
+        }
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .content-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            background-color: #00796b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .edit-link {
+            color: #00796b;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .positive-balance { color: #2e7d32; font-weight: bold; }
+        .negative-balance { color: #c62828; font-weight: bold; }
+        .date-selector-group { display: flex; align-items: center; gap: 10px; }
+        .date-selector-group label { font-weight: 600; color: #555; }
+        .date-selector-group input { padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
+        .daily-records-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+
+        /* Estilos do Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background-color: white; padding: 30px; border-radius: 12px;
+            width: 100%; max-width: 500px;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h2 { margin: 0; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .creator-credit { position: fixed; bottom: 10px; right: 15px; font-size: 12px; color: #888; z-index: 1001; }
+
+        /* Estilos do Calendário de Tarefas */
+        .tasks-view-container { display: flex; gap: 20px; align-items: flex-start; }
+        .calendar-container { flex: 1; }
+        .tasks-for-day { flex: 1; }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .calendar-header button { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #00796b; }
+        .calendar-header h3 { margin: 0; font-size: 1.2rem; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .calendar-grid div { padding: 8px 0; border-radius: 4px; position: relative; }
+        .day-name { font-weight: bold; color: #757575; font-size: 0.8rem; }
+        .day-number { cursor: pointer; }
+        .task-day::after {
+            content: ''; position: absolute; bottom: 4px; left: 50%;
+            transform: translateX(-50%); width: 6px; height: 6px;
+            background-color: #f37021; border-radius: 50%;
+        }
+        .selected-day { background-color: #b2dfdb !important; }
+        .tasks-list { list-style: none; padding: 0; margin: 0; }
+        .tasks-list li { background-color: #fff8e1; border-left: 4px solid #fbc02d; padding: 10px; margin-bottom: 8px; border-radius: 4px; }
+        .tasks-list li small { color: #757575; display: block; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="login-view">
+        <div class="login-container">
+            <div class="logo-container">
+                <svg class="logo-svg" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
+                  <style>.logo-text{font-family:'Arial Black',Gadget,sans-serif;font-size:70px;text-anchor:middle;}.green-text{fill:#296e3a;}.orange-text{fill:#f37021;}</style>
+                  <text x="75" y="60" class="logo-text green-text">E</text>
+                  <text x="145" y="60" class="logo-text green-text">S</text>
+                  <text x="110" y="60" class="logo-text orange-text">3</text>
+                </svg>
+                <div class="company-name">
+                    <span class="name-part1">ENGENHARIA</span>
+                    <span class="name-part2">SARAIVA</span>
+                </div>
+            </div>
+            <form id="login-form">
+                <div class="input-group"><label for="username">Nome de Utilizador</label><input type="text" id="username" name="username" value="admin_gestor"></div>
+                <div class="input-group"><label for="senha">Senha</label><input type="password" id="senha" name="senha" value="admin"></div>
+                <button type="submit" class="login-button">Entrar</button>
+                <div class="register-link"><p>Não tem uma conta? <a href="#" id="register-link-btn">Registe-se aqui</a></p></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAINEL DE CONTROLE PRINCIPAL -->
+    <div id="panel-view">
+        <header class="app-bar">Painel de Controle</header>
+        <div class="app-body">
+            <nav class="nav-rail">
+                <a href="#" class="nav-item" data-target="colaboradores-view"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Colaboradores</span></a>
+                <a href="#" class="nav-item active" data-target="registros-view"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg><span>Registos</span></a>
+                <a href="#" class="nav-item" data-target="tarefas-view"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg><span>Tarefas</span></a>
+            </nav>
+            <main class="content-area">
+                <div id="colaboradores-view" class="view" style="display: none;">
+                    <div class="content-header">
+                        <h1>Gerir Colaboradores</h1>
+                        <button class="action-btn" id="add-colaborador-btn">Adicionar Novo</button>
+                    </div>
+                    <div class="card">
+                        <table id="colaboradores-table">
+                            <thead><tr><th>Nome</th><th>CPF</th><th>Ações</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="registros-view" class="view active">
+                    <div class="content-header">
+                        <h1>Visão Geral do Mês</h1>
+                        <div class="date-selector-group"><label for="month-picker">Selecione o Mês:</label><input type="month" id="month-picker"></div>
+                    </div>
+                    <div class="card">
+                        <h2>Resumo Mensal</h2>
+                        <table>
+                            <thead><tr><th>Colaborador</th><th>Dias Trabalhados</th><th>Faltas</th><th>Banco de Horas</th></tr></thead>
+                            <tbody>
+                                <tr><td>Marcia Sousa</td><td>21</td><td>1</td><td class="positive-balance">+22:30</td></tr>
+                                <tr><td>Carlos Silva</td><td>22</td><td>0</td><td class="negative-balance">-03:15</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                         <div class="daily-records-header">
+                            <h3>Marcações do Dia</h3>
+                            <div class="date-selector-group"><label for="date-picker">Selecione o Dia:</label><input type="date" id="date-picker"></div>
+                         </div>
+                        <table id="registros-table">
+                            <thead><tr><th>Colaborador</th><th>Hora da Marcação</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="tarefas-view" class="view" style="display: none;">
+                    <div class="content-header"><h1>Gestão de Tarefas</h1></div>
+                    <div class="card">
+                        <div class="tasks-view-container">
+                            <div class="calendar-container">
+                                <div class="calendar-header">
+                                    <button id="task-prev-month-btn">&lt;</button>
+                                    <h3 id="task-month-year-title"></h3>
+                                    <button id="task-next-month-btn">&gt;</button>
+                                </div>
+                                <div class="calendar-grid"><div class="day-name">D</div><div class="day-name">S</div><div class="day-name">T</div><div class="day-name">Q</div><div class="day-name">Q</div><div class="day-name">S</div><div class="day-name">S</div></div>
+                                <div class="calendar-grid" id="task-calendar-body"></div>
+                            </div>
+                            <div class="tasks-for-day">
+                                <div class="content-header">
+                                    <h2 id="tasks-for-day-title">Selecione um dia</h2>
+                                    <button class="action-btn" id="add-task-btn" style="display: none;">Adicionar Tarefa</button>
+                                </div>
+                                <ul class="tasks-list" id="tasks-list-admin"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal-overlay" id="colaborador-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="modal-title">Novo Colaborador</h2><button class="close-btn" data-target="colaborador-modal">&times;</button></div>
+            <form id="colaborador-form">
+                <input type="hidden" id="edit-row-index">
+                <div class="input-group"><label for="new-nome">Nome Completo</label><input type="text" id="new-nome" required></div>
+                <div class="input-group"><label for="new-cpf">CPF</label><input type="text" id="new-cpf" required></div>
+                <div class="input-group"><label for="new-username">Nome de Utilizador</label><input type="text" id="new-username" required></div>
+                <div class="input-group"><label for="new-password">Senha</label><input type="password" id="new-password" required></div>
+                <button type="submit" class="login-button">Guardar</button>
+            </form>
+        </div>
+    </div>
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="task-modal-title">Nova Tarefa</h2><button class="close-btn" data-target="task-modal">&times;</button></div>
+            <form id="task-form">
+                <div class="input-group"><label for="task-colaborador">Atribuir a:</label><select id="task-colaborador" required></select></div>
+                <div class="input-group"><label for="task-description">Descrição da Tarefa</label><textarea id="task-description" rows="4" required></textarea></div>
+                <button type="submit" class="login-button">Guardar Tarefa</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="creator-credit">Criador Alex Bueno</div>
+
+    <script>
+        // --- DADOS DE EXEMPLO ---
+        let colaboradores = [
+            { id: 1, nome: 'Marcia Sousa', cpf: '111.222.333-44', username: 'marcia', password: '123' },
+            { id: 2, nome: 'Carlos Silva', cpf: '222.333.444-55', username: 'carlos', password: '456' }
+        ];
+        const todosOsRegistos = [
+            { nome: 'Marcia Sousa', data: '2025-08-19', hora: '08:01' },
+            { nome: 'Carlos Silva', data: '2025-08-19', hora: '08:03' },
+            { nome: 'Marcia Sousa', data: '2025-08-20', hora: '08:00' },
+            { nome: 'Carlos Silva', data: '2025-08-20', hora: '12:30' },
+        ];
+        let todasAsTarefas = {
+            '2025-08-20': [{ colId: 1, desc: 'Reunião de equipa' }, { colId: 2, desc: 'Entregar relatório' }],
+            '2025-08-22': [{ colId: 1, desc: 'Formação de segurança' }]
+        };
+
+        // --- LÓGICA DE NAVEGAÇÃO E MODAIS ---
+        const loginForm = document.getElementById('login-form');
+        const loginView = document.getElementById('login-view');
+        const panelView = document.getElementById('panel-view');
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.view');
+        const colaboradorModal = document.getElementById('colaborador-modal');
+        const taskModal = document.getElementById('task-modal');
+
+        loginForm.addEventListener('submit', (e) => { e.preventDefault(); loginView.style.display = 'none'; panelView.style.display = 'flex'; });
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                const targetId = item.getAttribute('data-target');
+                views.forEach(view => view.style.display = 'none');
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetModalId = e.currentTarget.getAttribute('data-target');
+                document.getElementById(targetModalId).style.display = 'none';
+            });
+        });
+
+        // --- LÓGICA DE COLABORADORES ---
+        const addColaboradorBtn = document.getElementById('add-colaborador-btn');
+        const colaboradorForm = document.getElementById('colaborador-form');
+        const colaboradoresTableBody = document.getElementById('colaboradores-table').getElementsByTagName('tbody')[0];
+        const modalTitle = document.getElementById('modal-title');
+        const registerLinkBtn = document.getElementById('register-link-btn');
+
+        function renderColaboradores() {
+            colaboradoresTableBody.innerHTML = '';
+            colaboradores.forEach((col, index) => {
+                const newRow = colaboradoresTableBody.insertRow();
+                newRow.innerHTML = `<td>${col.nome}</td><td>${col.cpf}</td><td><a href="#" class="edit-link" data-index="${index}">Editar</a></td>`;
+            });
+        }
+        function openColaboradorModal(mode = 'add', index = null) {
+            colaboradorForm.reset();
+            document.getElementById('edit-row-index').value = index;
+            if (mode === 'edit') {
+                modalTitle.textContent = 'Editar Colaborador';
+                const col = colaboradores[index];
+                document.getElementById('new-nome').value = col.nome;
+                document.getElementById('new-cpf').value = col.cpf;
+                document.getElementById('new-username').value = col.username;
+                document.getElementById('new-password').value = col.password;
+            } else {
+                modalTitle.textContent = 'Novo Colaborador';
+            }
+            colaboradorModal.style.display = 'flex';
+        }
+        addColaboradorBtn.addEventListener('click', () => openColaboradorModal('add'));
+        registerLinkBtn.addEventListener('click', (e) => { e.preventDefault(); openColaboradorModal('add'); });
+        colaboradorForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newColaborador = {
+                id: colaboradores.length + 1,
+                nome: document.getElementById('new-nome').value,
+                cpf: document.getElementById('new-cpf').value,
+                username: document.getElementById('new-username').value,
+                password: document.getElementById('new-password').value,
+            };
+            const editIndex = document.getElementById('edit-row-index').value;
+            if (editIndex) {
+                colaboradores[editIndex] = { ...colaboradores[editIndex], ...newColaborador };
+            } else {
+                colaboradores.push(newColaborador);
+            }
+            renderColaboradores();
+            colaboradorModal.style.display = 'none';
+        });
+        colaboradoresTableBody.addEventListener('click', (e) => {
+            if (e.target.classList.contains('edit-link')) {
+                const index = e.target.getAttribute('data-index');
+                openColaboradorModal('edit', index);
+            }
+        });
+
+        // --- LÓGICA DE REGISTOS ---
+        const datePicker = document.getElementById('date-picker');
+        const registrosTableBody = document.getElementById('registros-table').getElementsByTagName('tbody')[0];
+        function renderRegistos(data) {
+            registrosTableBody.innerHTML = '';
+            const registosFiltrados = todosOsRegistos.filter(reg => reg.data === data);
+            if (registosFiltrados.length === 0) {
+                registrosTableBody.innerHTML = `<tr><td colspan="2">Nenhum registo para esta data.</td></tr>`;
+            } else {
+                registosFiltrados.forEach(reg => {
+                    const newRow = registrosTableBody.insertRow();
+                    newRow.innerHTML = `<td>${reg.nome}</td><td>${reg.hora}</td>`;
+                });
+            }
+        }
+        datePicker.addEventListener('change', () => renderRegistos(datePicker.value));
+
+        // --- LÓGICA DE TAREFAS ---
+        const taskMonthYearTitle = document.getElementById('task-month-year-title');
+        const taskCalendarBody = document.getElementById('task-calendar-body');
+        const taskPrevMonthBtn = document.getElementById('task-prev-month-btn');
+        const taskNextMonthBtn = document.getElementById('task-next-month-btn');
+        const tasksForDayTitle = document.getElementById('tasks-for-day-title');
+        const tasksListAdmin = document.getElementById('tasks-list-admin');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const taskForm = document.getElementById('task-form');
+        const taskColaboradorSelect = document.getElementById('task-colaborador');
+        let taskCurrentDate = new Date(2025, 7, 1);
+        let taskSelectedDay = null;
+
+        function generateTaskCalendar(date) {
+            taskCalendarBody.innerHTML = '';
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            taskMonthYearTitle.textContent = `${monthNames[month]} ${year}`;
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            for (let i = 0; i < firstDayOfMonth; i++) { taskCalendarBody.insertAdjacentHTML('beforeend', '<div></div>'); }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.textContent = day;
+                dayDiv.classList.add('day-number');
+                const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                if (todasAsTarefas[dateString]) { dayDiv.classList.add('task-day'); }
+                dayDiv.addEventListener('click', () => selectTaskDay(day, month, year, dayDiv));
+                taskCalendarBody.appendChild(dayDiv);
+            }
+        }
+
+        function selectTaskDay(day, month, year, dayElement) {
+            const allDays = taskCalendarBody.querySelectorAll('.day-number');
+            allDays.forEach(d => d.classList.remove('selected-day'));
+            dayElement.classList.add('selected-day');
+            taskSelectedDay = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            tasksForDayTitle.textContent = `Tarefas para ${day}/${month + 1}`;
+            addTaskBtn.style.display = 'inline-block';
+            renderTasksForDay(taskSelectedDay);
+        }
+
+        function renderTasksForDay(dateString) {
+            tasksListAdmin.innerHTML = '';
+            const tasks = todasAsTarefas[dateString] || [];
+            if (tasks.length === 0) {
+                tasksListAdmin.innerHTML = '<li>Nenhuma tarefa para este dia.</li>';
+            } else {
+                tasks.forEach(task => {
+                    const colaborador = colaboradores.find(c => c.id === task.colId);
+                    const li = document.createElement('li');
+                    li.innerHTML = `${task.desc} <small>Atribuído a: ${colaborador ? colaborador.nome : 'Desconhecido'}</small>`;
+                    tasksListAdmin.appendChild(li);
+                });
+            }
+        }
+
+        taskPrevMonthBtn.addEventListener('click', () => { taskCurrentDate.setMonth(taskCurrentDate.getMonth() - 1); generateTaskCalendar(taskCurrentDate); });
+        taskNextMonthBtn.addEventListener('click', () => { taskCurrentDate.setMonth(taskCurrentDate.getMonth() + 1); generateTaskCalendar(taskCurrentDate); });
+
+        addTaskBtn.addEventListener('click', () => {
+            taskColaboradorSelect.innerHTML = '';
+            colaboradores.forEach(col => {
+                const option = document.createElement('option');
+                option.value = col.id;
+                option.textContent = col.nome;
+                taskColaboradorSelect.appendChild(option);
+            });
+            taskModal.style.display = 'flex';
+        });
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newTask = {
+                colId: parseInt(document.getElementById('task-colaborador').value),
+                desc: document.getElementById('task-description').value
+            };
+            if (!todasAsTarefas[taskSelectedDay]) {
+                todasAsTarefas[taskSelectedDay] = [];
+            }
+            todasAsTarefas[taskSelectedDay].push(newTask);
+            renderTasksForDay(taskSelectedDay);
+            generateTaskCalendar(taskCurrentDate);
+            taskModal.style.display = 'none';
+            taskForm.reset();
+        });
+        
+        // --- INICIALIZAÇÃO ---
+        renderColaboradores();
+        const today = new Date().toISOString().split('T')[0];
+        datePicker.value = today;
+        renderRegistos(today);
+        document.getElementById('month-picker').value = today.substring(0, 7);
+        generateTaskCalendar(taskCurrentDate);
+    </script>
+</body>
+</html>
